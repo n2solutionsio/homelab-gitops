@@ -20,6 +20,10 @@ main:
     WEBHOOK_URL: https://n8n.homelab.n2solutions.io/
     N8N_DIAGNOSTICS_ENABLED: "false"
     GENERIC_TIMEZONE: America/New_York
+    # Set explicitly: Kubernetes service links inject N8N_PORT=tcp://<svc>:80
+    # for the "n8n" Service, which n8n rejects at startup (the chart has no
+    # enableServiceLinks option).
+    N8N_PORT: "5678"
     DB_TYPE: postgresdb
     DB_POSTGRESDB_HOST: postgresql.postgresql.svc.cluster.local
     DB_POSTGRESDB_PORT: "5432"
@@ -46,6 +50,17 @@ main:
     accessModes:
       - ReadWriteOnce
     size: 5Gi
+
+  # The chart has no startupProbe option. After a node or host reboot n8n
+  # waits for PostgreSQL before it listens, and the default probe (no initial
+  # delay, 3 x 10 s) killed it mid-start. This allows ~2 min.
+  livenessProbe:
+    httpGet:
+      path: /healthz
+      port: http
+    initialDelaySeconds: 60
+    timeoutSeconds: 5
+    failureThreshold: 6
 
   resources:
     requests:
