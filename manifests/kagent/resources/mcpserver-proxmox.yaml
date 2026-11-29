@@ -14,9 +14,11 @@ spec:
       requests:
         cpu: 50m
         memory: 128Mi
+      # 512Mi: the pip install at every start peaks above 256Mi, which
+      # OOM-killed it after host reboots. Idle use is ~30Mi.
       limits:
         cpu: 1000m
-        memory: 256Mi
+        memory: 512Mi
     secretRefs:
       - name: proxmox-mcp-credentials
   transportType: stdio
