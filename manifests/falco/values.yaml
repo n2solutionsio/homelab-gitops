@@ -23,9 +23,9 @@ falcosidekick:
   serviceMonitor:
     enabled: true
 
-# Prometheus ServiceMonitor for Falco metrics
-serviceMonitor:
-  create: true
+# No Falco ServiceMonitor: Falco's own metrics endpoint is off (metrics.enabled
+# false), and the Falco alerts use Falcosidekick's metrics. Chart 9 only renders
+# it with metrics.enabled; the one chart 8 rendered scraped nothing.
 
 # Skip k8s-metacollector subchart — CRI enrichment is sufficient
 collectors:
