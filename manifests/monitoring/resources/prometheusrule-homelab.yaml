@@ -234,3 +234,28 @@ spec:
               markers reach Anthropic (SDK version, request shape) and that
               conversation sessions aren't restarting more often than the
               5-min cache window.
+
+    - name: homelab-logging
+      rules:
+        # Syslog (UDM, Pi-holes, Proxmox) stopped reaching Alloy. From
+        # 2026-11-26 to 2026-12-06 every packet was dropped (alloy-syslog had
+        # externalTrafficPolicy Local and its IP was announced from cp-0,
+        # which runs no Alloy pod) and nothing noticed. The UDM alone sends
+        # many lines a minute, so 30 min with none is a real outage. absent()
+        # also fires if Alloy isn't being scraped.
+        - alert: SyslogIngestionStopped
+          expr: |
+            sum(increase(loki_source_syslog_entries_total{component_id="loki.source.syslog.network"}[30m])) == 0
+            or absent(loki_source_syslog_entries_total{component_id="loki.source.syslog.network"})
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: No syslog received by Alloy for 45 minutes
+            description: >-
+              Alloy's syslog listener (10.30.30.201:514) has received no
+              messages for at least 45 minutes, so UDM firewall, threat and
+              admin logs are not reaching Loki. Check that the alloy-syslog
+              LoadBalancer IP is announced (cilium-l2announce lease) and
+              reachable, and the UDM's remote syslog setting
+              (homelab-live network/unifi-settings).
