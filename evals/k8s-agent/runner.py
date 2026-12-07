@@ -86,7 +86,7 @@ def score_match(answer, expected, mode):
     return 0.0
 
 
-JUDGE_MODEL = os.environ.get("JUDGE_MODEL", "claude-sonnet-4-5-20250929")
+JUDGE_MODEL = os.environ.get("JUDGE_MODEL", "claude-sonnet-5-5")
 
 
 def judge(question, answer, rubric):
