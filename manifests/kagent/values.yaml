@@ -51,7 +51,7 @@ providers:
   default: anthropic
   anthropic:
     provider: Anthropic
-    model: claude-sonnet-4-5-20250929
+    model: claude-sonnet-5-5
     apiKeySecretRef: kagent-anthropic
     apiKeySecretKey: api-key
 
