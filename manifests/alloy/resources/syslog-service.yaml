@@ -7,7 +7,12 @@ metadata:
     lbipam.cilium.io/ips: "10.30.30.201"
 spec:
   type: LoadBalancer
-  externalTrafficPolicy: Local
+  # Cluster, not Local: Cilium announces the IP from any node (the lease
+  # moved to cp-0 after the 2026-11-26 restarts), and cp-0 runs no Alloy pod,
+  # so with Local every syslog packet was dropped there for ~10 days. The
+  # sender is still identified by the RFC3164 hostname (relabelled in
+  # values.yaml), and firewall lines carry SRC= in the message body.
+  externalTrafficPolicy: Cluster
   selector:
     app.kubernetes.io/name: alloy
   ports:

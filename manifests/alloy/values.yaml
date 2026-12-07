@@ -245,3 +245,8 @@ extraPorts:
     port: 5514
     targetPort: 5514
     protocol: UDP
+
+# Scrape Alloy's own metrics, for the SyslogIngestionStopped alert
+# (loki_source_syslog_entries_total; monitoring/prometheusrule-homelab.yaml).
+serviceMonitor:
+  enabled: true
