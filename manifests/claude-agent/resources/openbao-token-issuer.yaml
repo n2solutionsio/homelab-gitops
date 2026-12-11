@@ -1,0 +1,52 @@
+# OpenBao's identity for issuing short-lived claude-agent tokens
+# (homelab-2.0 ADR-0006).
+#
+# OpenBao's Kubernetes secrets engine calls the TokenRequest API with this
+# ServiceAccount. Its only permission is to create tokens for the read-only
+# claude-agent ServiceAccount: it can't create ServiceAccounts, roles or
+# bindings, and can't read anything.
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: openbao-token-issuer
+  namespace: claude-agent
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: claude-agent-token-issuer
+  namespace: claude-agent
+rules:
+  - apiGroups: [""]
+    resources: ["serviceaccounts/token"]
+    resourceNames: ["claude-agent"]
+    verbs: ["create"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: claude-agent-token-issuer
+  namespace: claude-agent
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: claude-agent-token-issuer
+subjects:
+  - kind: ServiceAccount
+    name: openbao-token-issuer
+    namespace: claude-agent
+---
+# OpenBao runs outside the cluster (bao-01), so it can't use a projected
+# token: it gets this long-lived one, filled in by Kubernetes (nothing secret
+# is in Git). The owner copies it into the engine's config once; its blast
+# radius is the Role above. Rotate by deleting the Secret (Argo CD recreates
+# it) and updating the engine config.
+apiVersion: v1
+kind: Secret
+metadata:
+  name: openbao-token-issuer
+  namespace: claude-agent
+  annotations:
+    kubernetes.io/service-account.name: openbao-token-issuer
+type: kubernetes.io/service-account-token
